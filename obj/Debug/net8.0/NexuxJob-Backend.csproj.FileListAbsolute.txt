@@ -1,0 +1,7 @@
+C:\Users\Usuario\Desktop\Proyecto Final\NexuxJob-Backend\NexuxJob-Backend\obj\Debug\net8.0\NexuxJob-Backend.csproj.AssemblyReference.cache
+C:\Users\Usuario\Desktop\Proyecto Final\NexuxJob-Backend\NexuxJob-Backend\obj\Debug\net8.0\NexuxJob-Backend.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Usuario\Desktop\Proyecto Final\NexuxJob-Backend\NexuxJob-Backend\obj\Debug\net8.0\NexuxJob-Backend.AssemblyInfoInputs.cache
+C:\Users\Usuario\Desktop\Proyecto Final\NexuxJob-Backend\NexuxJob-Backend\obj\Debug\net8.0\NexuxJob-Backend.AssemblyInfo.cs
+C:\Users\Usuario\Desktop\Proyecto Final\NexuxJob-Backend\NexuxJob-Backend\obj\Debug\net8.0\NexuxJob-Backend.csproj.CoreCompileInputs.cache
+C:\Users\Usuario\Desktop\Proyecto Final\NexuxJob-Backend\NexuxJob-Backend\obj\Debug\net8.0\NexuxJob-Backend.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\Usuario\Desktop\Proyecto Final\NexuxJob-Backend\NexuxJob-Backend\obj\Debug\net8.0\NexuxJob-Backend.MvcApplicationPartsAssemblyInfo.cache
