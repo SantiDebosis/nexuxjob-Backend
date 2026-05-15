@@ -1,34 +1,36 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NexuxJob.API.Models;
 using NexuxJob.API.Services.Interfaces;
 
-[Authorize(Roles = "Admin")]
-[ApiController]
-[Route("api/[controller]")]
-public class AdminController : ControllerBase
+namespace NexuxJob.API.Controllers
 {
-    private readonly IMuroService _muroService;
-    private readonly IAuthService _authService;
-
-    public AdminController(IMuroService muroService, IAuthService authService)
+    [Authorize(Roles = Role.Admin)] // Cambiado de "Admin"
+    [ApiController]
+    [Route("api/[controller]")]
+    public class AdminController : ControllerBase
     {
-        _muroService = muroService;
-        _authService = authService;
-    }
+        private readonly IMuroService _muroService;
+        private readonly IAuthService _authService;
 
-    [HttpDelete("eliminar-post/{id}")]
-    public async Task<ActionResult> EliminarPost(int id)
-    {
-        // RF-S03: El Admin puede moderar contenido
-        await _muroService.EliminarPost(id);
-        return Ok("Publicación eliminada por el administrador.");
-    }
+        public AdminController(IMuroService muroService, IAuthService authService)
+        {
+            _muroService = muroService;
+            _authService = authService;
+        }
 
-    [HttpDelete("eliminar-perfil/{userId}")]
-    public async Task<ActionResult> EliminarUsuario(string userId)
-    {
-        // RF-A02: Capacidad de eliminar perfiles definitivamente
-        await _authService.EliminarPerfilCompleto(userId);
-        return Ok("Usuario y sus datos relacionados han sido borrados.");
+        [HttpDelete("eliminar-post/{id}")]
+        public async Task<ActionResult> EliminarPost(int id)
+        {
+            await _muroService.EliminarPost(id);
+            return Ok("Publicación eliminada por el administrador.");
+        }
+
+        [HttpDelete("eliminar-perfil/{userId}")]
+        public async Task<ActionResult> EliminarUsuario(string userId)
+        {
+            await _authService.EliminarPerfilCompleto(userId);
+            return Ok("Usuario borrado definitivamente.");
+        }
     }
 }

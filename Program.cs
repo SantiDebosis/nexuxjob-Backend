@@ -1,15 +1,18 @@
 using System.Text;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 // Namespaces del proyecto
-using ConexionLaboralIT.API.Data;
-using ConexionLaboralIT.API.Errors.Middleware;
-using ConexionLaboralIT.API.Helpers;
-using ConexionLaboralIT.API.Repositories.Implementations;
-using ConexionLaboralIT.API.Repositories.Interfaces;
+using NexuxJob.API.Data;
+using NexuxJob.API.Errors.Middleware;
+using NexuxJob.API.Helpers;
+using NexuxJob.API.Repositories.Implementations;
+using NexuxJob.API.Repositories.Interfaces;
+using NexuxJob.API.Services.Implementations;
+using NexuxJob.API.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,7 +24,7 @@ builder.Services.AddEndpointsApiExplorer();
 // Swagger con soporte para Bearer Token
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "Conexión Laboral IT API", Version = "v1" });
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "NexuxJob IT API", Version = "v1" });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -46,43 +49,76 @@ builder.Services.AddDbContext<ApplicationDbContext>(opts =>
     opts.UseSqlServer(builder.Configuration.GetConnectionString("authConnection"));
 });
 
-// AutoMapper (Sintaxis de extensión para las versiones más nuevas)
+// AutoMapper
 builder.Services.AddAutoMapper(typeof(MappingProfiles).Assembly);
 
-// Autenticación Dual: JWT + Cookies
-builder.Services.AddAuthentication(options =>
+// --- CONFIGURACIÓN DE AUTENTICACIÓN ---
+// Leemos la clave desde Secrets:JWT (debe tener +64 caracteres)
+var secret = builder.Configuration["Secrets:JWT"] ?? string.Empty;
+var key = Encoding.UTF8.GetBytes(secret);
+
+builder.Services.AddAuthentication(opts =>
 {
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    // Cambiamos a JwtBearer como esquema por defecto para que Swagger funcione bien
+    opts.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    opts.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 })
-.AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
+    .AddJwtBearer(opts =>
     {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:TokenKey"])),
-        ValidateIssuer = false,
-        ValidateAudience = false,
-        ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero
-    };
-
-    // Lógica para que el servidor busque el token en las Cookies si no está en el Header
-    options.Events = new JwtBearerEvents
-    {
-        OnMessageReceived = context =>
+        opts.SaveToken = true;
+        opts.TokenValidationParameters = new TokenValidationParameters
         {
-            context.Token = context.Request.Cookies["X-Access-Token"];
-            return Task.CompletedTask;
-        }
-    };
-});
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(key),
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
 
-// Inyección de Dependencias
+        // Lógica para capturar el token tanto de Headers como de Cookies
+        opts.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var cookieToken = context.Request.Cookies["X-Access-Token"];
+                if (!string.IsNullOrEmpty(cookieToken))
+                {
+                    context.Token = cookieToken;
+                }
+                return Task.CompletedTask;
+            }
+        };
+    })
+    .AddCookie(opts =>
+    {
+        opts.Cookie.HttpOnly = true;
+        opts.Cookie.SameSite = SameSiteMode.None;
+        opts.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        opts.ExpireTimeSpan = TimeSpan.FromDays(1);
+    });
+
+// --- INYECCIÓN DE DEPENDENCIAS ---
+
+// Repositorios
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<ICandidatoRepository, CandidatoRepository>();
 builder.Services.AddScoped<IOfertaRepository, OfertaRepository>();
+
+// Servicios
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IExamenService, ExamenService>();
+builder.Services.AddScoped<IOfertaService, OfertaService>();
+builder.Services.AddScoped<IMuroService, MuroService>();
+
+builder.Services.AddCors(options => {
+    options.AddPolicy("NexuxPolicy", policy => {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
+    });
+});
 
 var app = builder.Build();
 
@@ -98,7 +134,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Orden crítico para que funcionen las Cookies y la Seguridad
+app.UseCors("NexuxPolicy");
+
+// El orden es vital: Autenticación antes que Autorización
 app.UseAuthentication();
 app.UseAuthorization();
 

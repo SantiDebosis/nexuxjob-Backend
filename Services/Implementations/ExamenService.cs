@@ -1,10 +1,8 @@
 ﻿using AutoMapper;
 using NexuxJob.API.DTOs.Candidato;
 using Microsoft.EntityFrameworkCore;
-using NexuxJob.API.DTOs.Candidato;
 using NexuxJob.API.Models;
 using NexuxJob.API.Repositories.Interfaces;
-using NexuxJob.API.Services.Interfaces;
 using NexuxJob.API.Services.Interfaces;
 
 namespace NexuxJob.API.Services.Implementations
@@ -68,3 +66,4 @@ namespace NexuxJob.API.Services.Implementations
             return _mapper.Map<IEnumerable<PostulacionResponseDto>>(postulaciones);
         }
     }
+}

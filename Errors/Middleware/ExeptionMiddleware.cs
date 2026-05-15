@@ -1,9 +1,10 @@
 ﻿using System.Net;
 using System.Text.Json;
+using NexuxJob.API.Errors; // <--- IMPORTANTE: Para encontrar ApiException
 
 namespace NexuxJob.API.Errors.Middleware
 {
-    public class ExceptionMiddleware
+    public class ExceptionMiddleware // Corregido: Exception con 'c'
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<ExceptionMiddleware> _logger;
@@ -28,8 +29,7 @@ namespace NexuxJob.API.Errors.Middleware
                 context.Response.ContentType = "application/json";
                 context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
-                // Si estamos en Desarrollo (Development), mostramos el error detallado.
-                // Si estamos en Producción, mostramos un mensaje genérico.
+                // Usamos ApiException (corregido el nombre)
                 var response = _env.IsDevelopment()
                     ? new ApiException(context.Response.StatusCode, ex.Message, ex.StackTrace?.ToString())
                     : new ApiException(context.Response.StatusCode, "Error Interno del Servidor");

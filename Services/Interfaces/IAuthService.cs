@@ -1,5 +1,4 @@
 ﻿using NexuxJob.API.DTOs.Auth;
-using NexuxJob.API.DTOs.Auth;
 
 namespace NexuxJob.API.Services.Interfaces
 {

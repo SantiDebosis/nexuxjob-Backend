@@ -1,6 +1,4 @@
-﻿using NexuxJob.API.Repositories.Interfaces; // Agregué este para IGenericRepository
-using Microsoft.Extensions.Configuration;
-using System.Threading.Tasks;
+﻿using Microsoft.Extensions.Configuration;
 using NexuxJob.API.DTOs.Auth;
 using NexuxJob.API.Helpers;
 using NexuxJob.API.Models;
@@ -22,24 +20,23 @@ namespace NexuxJob.API.Services.Implementations
 
         public async Task<AuthResponseDto?> RegisterUser(RegisterDto dto)
         {
-            // Validar si el usuario ya existe antes de registrar
             var existe = await _userRepo.GetFirstOrDefaultAsync(u => u.Email == dto.Email);
             if (existe != null) return null;
 
-            // RNF-01: Encriptación con BCrypt
+            // RNF-01: Encriptación de contraseña
             string passwordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
 
             var nuevoUsuario = new Usuario
             {
+                Nombre = dto.Nombre,
+                Apellido = dto.Apellido,
                 Email = dto.Email,
                 PasswordHash = passwordHash,
-                Role = dto.Role, // Candidato o Empresa
-                Nombre = dto.Nombre
+                Role = dto.Role // Se asigna el valor (ej: Role.Candidato)
             };
 
             await _userRepo.AddAsync(nuevoUsuario);
 
-            // Retornamos el login para que el usuario quede autenticado al registrarse
             return await Login(new LoginDto { Email = dto.Email, Password = dto.Password });
         }
 
@@ -58,9 +55,14 @@ namespace NexuxJob.API.Services.Implementations
             };
         }
 
-        public Task<bool> EliminarPerfilCompleto(string userId)
+        public async Task<bool> EliminarPerfilCompleto(string userId)
         {
-            throw new NotImplementedException();
+            // RF-A02: Eliminación definitiva de perfil
+            var user = await _userRepo.GetFirstOrDefaultAsync(u => u.Id.ToString() == userId);
+            if (user == null) return false;
+
+            await _userRepo.DeleteAsync(user);
+            return true;
         }
     }
 }

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NexuxJob-Backend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+912eb3dcb532e039b393192816b56b63b7f1edc0")]
 [assembly: System.Reflection.AssemblyProductAttribute("NexuxJob-Backend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NexuxJob-Backend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

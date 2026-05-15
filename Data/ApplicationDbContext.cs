@@ -1,6 +1,5 @@
 ﻿using NexuxJob.API.Models;
 using Microsoft.EntityFrameworkCore;
-using NexuxJob.API.Models;
 
 namespace NexuxJob.API.Data
 {

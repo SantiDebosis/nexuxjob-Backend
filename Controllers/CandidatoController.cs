@@ -1,14 +1,14 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using NexuxJob.API.Models;
 using NexuxJob.API.DTOs.Candidato;
 using NexuxJob.API.DTOs.Oferta;
 using NexuxJob.API.Services.Interfaces;
-using NexuxJob_Backend.Services.Interfaces;
 
 namespace NexuxJob.API.Controllers
 {
-    [Authorize(Roles = "Candidato")]
+    [Authorize(Roles = Role.Candidato)]
     [ApiController]
     [Route("api/[controller]")]
     public class CandidatoController : ControllerBase
@@ -22,13 +22,20 @@ namespace NexuxJob.API.Controllers
             _examenService = examenService;
         }
 
+        [HttpGet("ofertas")]
+        public async Task<ActionResult<IEnumerable<OfertaListaDto>>> GetOfertasActivas()
+        {
+            return Ok(await _ofertaService.GetOfertasActivas());
+        }
+
         [HttpPost("aplicar")]
         public async Task<ActionResult<PostulacionResponseDto>> Aplicar(PostulacionRequestDto application)
         {
-            // Extraemos el ID del usuario del Token JWT
-            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
-            // Aquí deberías obtener el CandidatoId real asociado a ese UsuarioId
-            var resultado = await _examenService.ProcesarExamen(application, userId);
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (userIdClaim == null) return Unauthorized();
+
+            // RNF-02: El servidor procesa el examen y calcula la nota
+            var resultado = await _examenService.ProcesarExamen(application, int.Parse(userIdClaim));
             return Ok(resultado);
         }
 
